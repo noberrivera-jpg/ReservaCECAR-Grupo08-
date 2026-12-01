@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Explorador de disponibilidad y agenda diaria en ReservaCECAR." />
+  <title>Disponibilidad – ReservaCECAR</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <style>
+    .disp-workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .disp-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+    .disp-control-panel {
+      position: sticky;
+      top: 1.25rem;
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.92), rgba(10, 15, 30, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 20px;
+      padding: 1.4rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .disp-panel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .quick-dates {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+    }
+    .quick-date-btn {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      border-radius: 9px;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .quick-date-btn:hover,
+    .quick-date-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent-blue);
+    }
+    .srv-preview-box {
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      background: rgba(8, 12, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+    .disp-results-area {
+      min-height: 420px;
+    }
+    .disp-empty-hero {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed rgba(148, 163, 184, 0.22);
+      border-radius: 20px;
+      padding: 3.5rem 2rem;
+      text-align: center;
+    }
+    .disp-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1.1rem 1.35rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.14), rgba(99, 102, 241, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 1.25rem;
+    }
+    .disp-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 1rem;
+    }
+    .slot-card {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 1.15rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .slot-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    /* Tarjetas modernas de Agenda del Día */
+    .agenda-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .agenda-pro-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      transition: border-color 0.2s ease;
+    }
+    .agenda-pro-card:hover {
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .agenda-pro-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .agenda-pro-id {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .agenda-pro-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .agenda-srv-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .agenda-hours-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .hour-chip {
+      padding: 0.32rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent-blue);
+      font-family: var(--font-mono, monospace);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .hour-chip-more {
+      padding: 0.32rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">📅</div>
+      <div class="sidebar-brand">ReservaCECAR<small>Centro de Servicios</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Principal</div>
+      <a href="../dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Gestión</div>
+      <a href="clientes.html" class="nav-item"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="especialidades.html" class="nav-item"><span class="nav-icon">🌟</span> Especialidades</a>
+      <a href="profesionales.html" class="nav-item"><span class="nav-icon">👨‍💼</span> Profesionales</a>
+      <a href="servicios.html" class="nav-item"><span class="nav-icon">🛎️</span> Servicios</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Operación</div>
+      <a href="horarios.html" class="nav-item"><span class="nav-icon">🕐</span> Horarios</a>
+      <a href="eventualidades.html" class="nav-item"><span class="nav-icon">⚠️</span> Eventualidades</a>
+      <a href="disponibilidad.html" class="nav-item active"><span class="nav-icon">📊</span> Disponibilidad</a>
+      <a href="reservas.html" class="nav-item"><span class="nav-icon">📋</span> Reservas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="avatarInicial">G</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="userName">Gestor</div>
+          <div class="sidebar-user-role" id="companyName">Centro de Servicios</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <nav class="navbar">
+      <div class="navbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <span class="navbar-title">Disponibilidad</span>
+      </div>
+      <div class="navbar-right">
+        <span class="navbar-company">Centro de Servicios CECAR</span>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <div class="page-header">
+        <div class="page-header-info">
+          <h1>Explorador de Disponibilidad</h1>
+          <p>Consulta turnos libres por servicio y revisa el estado diario de todo el equipo.</p>
+        </div>
+      </div>
+
+      <div class="disp-workspace">
+        <!-- PANEL IZQUIERDO DE CONTROL -->
+        <aside class="disp-control-panel">
+          <span class="disp-panel-badge">⚡ Consulta en tiempo real</span>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Fecha de atención <span class="required">*</span></label>
+            <input type="date" id="dispFecha" />
+            <div class="quick-dates">
+              <button type="button" class="quick-date-btn active" data-offset="0">Hoy</button>
+              <button type="button" class="quick-date-btn" data-offset="1">Mañana</button>
+              <button type="button" class="quick-date-btn" data-offset="2">+2 días</button>
+            </div>
+            <span class="field-error" id="errDispFecha">Selecciona una fecha válida (hoy o futura)</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Servicio solicitado <span class="required">*</span></label>
+            <select id="dispServicio">
+              <option value="">Selecciona un servicio...</option>
+            </select>
+            <span class="field-error" id="errDispServicio">Selecciona un servicio para buscar turnos</span>
+          </div>
+
+          <div id="srvPreviewBox" class="srv-preview-box hidden">
+            <span style="color:var(--text-secondary);">⏱️ <strong id="srvPrevDur">—</strong> min</span>
+            <span style="color:#34d399;font-weight:800;font-family:var(--font-mono,monospace);" id="srvPrevPrecio">$0</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Profesional (opcional)</label>
+            <select id="dispProfesional">
+              <option value="">Todos (Asignación automática)</option>
+            </select>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:0.65rem;margin-top:0.25rem;">
+            <button class="btn btn-primary" id="btnConsultarDisp" style="width:100%;justify-content:center;padding:0.72rem;">
+              🔍 Consultar Turnos Libres
+            </button>
+            <button class="btn btn-secondary" id="btnConsultarAgenda" style="width:100%;justify-content:center;padding:0.68rem;">
+              📅 Ver Agenda del Día
+            </button>
+          </div>
+        </aside>
+
+        <!-- ÁREA DERECHA DE RESULTADOS -->
+        <section class="disp-results-area">
+          <!-- Estado inicial -->
+          <div id="estadoInicialDisp" class="disp-empty-hero">
+            <div style="font-size:3rem;margin-bottom:0.75rem;">🗓️</div>
+            <h3 style="margin-bottom:0.4rem;">Explora los turnos disponibles</h3>
+            <p style="color:var(--text-secondary);max-width:440px;margin:0 auto;font-size:0.9rem;">
+              Elige una fecha y un servicio en el panel izquierdo para ver los horarios libres o consulta la agenda completa del equipo.
+            </p>
+          </div>
+
+          <!-- Turnos libres -->
+          <div id="seccionResultados" class="hidden">
+            <div class="disp-banner">
+              <div>
+                <div style="font-size:0.74rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Turnos disponibles</div>
+                <h2 style="font-size:1.15rem;font-weight:700;margin:0.15rem 0 0;">
+                  <span id="servicioConsultado">Servicio</span> — <span id="fechaConsultada" style="color:var(--accent-blue)">—</span>
+                </h2>
+              </div>
+              <span class="disp-count-pill" id="totalSlots"><span class="pulse-dot green-dot"></span> 0 horarios libres</span>
+            </div>
+            <div class="slots-grid" id="slotsGrid"></div>
+          </div>
+
+          <!-- Agenda completa del día -->
+          <div id="seccionAgenda" class="hidden">
+            <div class="disp-banner">
+              <div>
+                <div style="font-size:0.74rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Resumen diario del equipo</div>
+                <h2 style="font-size:1.15rem;font-weight:700;margin:0.15rem 0 0;">
+                  Agenda del día <span id="fechaAgenda" style="color:var(--accent-blue)">—</span>
+                </h2>
+              </div>
+              <span class="disp-count-pill" id="totalAgendaDia"><span class="pulse-dot green-dot"></span> 0 profesionales</span>
+            </div>
+            <div id="agendaCardsList" class="agenda-cards-list"></div>
+          </div>
+
+          <!-- Sin disponibilidad -->
+          <div id="sinDisponibilidad" class="hidden disp-empty-hero">
+            <div style="font-size:3rem;margin-bottom:0.75rem;">📭</div>
+            <h3>Sin horarios disponibles</h3>
+            <p style="color:var(--text-secondary);font-size:0.9rem;">
+              No hay turnos libres futuros para los criterios seleccionados.<br>Prueba con otra fecha, servicio o profesional.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/disponibilidad.js"></script>
+</body>
+</html>

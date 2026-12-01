@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Gestión de clientes del centro de servicios ReservaCECAR." />
+  <title>Clientes – ReservaCECAR</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <style>
+    .clientes-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .clientes-header-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--accent-blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .view-toggle {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .view-toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .view-toggle-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.15);
+    }
+
+    /* Fila mejorada de clientes */
+    .cli-doc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-family: var(--font-mono, monospace);
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+    }
+    .cli-identity {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .cli-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      letter-spacing: 0.03em;
+    }
+    .cli-name-main {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      line-height: 1.25;
+    }
+    .cli-name-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .cli-contact-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .cli-birth-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .cli-age-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: #34d399;
+    }
+
+    /* Vista de tarjetas */
+    .clientes-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.15rem;
+      padding: 0.5rem 0;
+    }
+    .cliente-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.45));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .cliente-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+    .cliente-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .cliente-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: rgba(8, 12, 20, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+    .cliente-card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .cliente-card-actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 0.85rem;
+    }
+    .modal-inline-alert {
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">📅</div>
+      <div class="sidebar-brand">ReservaCECAR<small>Centro de Servicios</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Principal</div>
+      <a href="../dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Gestión</div>
+      <a href="clientes.html" class="nav-item active"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="especialidades.html" class="nav-item"><span class="nav-icon">🌟</span> Especialidades</a>
+      <a href="profesionales.html" class="nav-item"><span class="nav-icon">👨‍💼</span> Profesionales</a>
+      <a href="servicios.html" class="nav-item"><span class="nav-icon">🛎️</span> Servicios</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Operación</div>
+      <a href="horarios.html" class="nav-item"><span class="nav-icon">🕐</span> Horarios</a>
+      <a href="eventualidades.html" class="nav-item"><span class="nav-icon">⚠️</span> Eventualidades</a>
+      <a href="disponibilidad.html" class="nav-item"><span class="nav-icon">📊</span> Disponibilidad</a>
+      <a href="reservas.html" class="nav-item"><span class="nav-icon">📋</span> Reservas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="avatarInicial">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="userName">Usuario</div>
+          <div class="sidebar-user-role" id="companyName">Centro de Servicios</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <nav class="navbar">
+      <div class="navbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <span class="navbar-title">Clientes</span>
+      </div>
+      <div class="navbar-right">
+        <span class="navbar-company">Centro de Servicios CECAR</span>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <div class="page-header">
+        <div class="page-header-info">
+          <h1>Gestión de Clientes</h1>
+          <p>Registra, consulta, actualiza y administra el directorio de clientes del centro.</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" id="btnNuevoCliente">➕ Nuevo Cliente</button>
+        </div>
+      </div>
+
+      <!-- Barra de búsqueda -->
+      <div class="filters-bar">
+        <div class="form-group">
+          <label class="form-label">Buscar por documento o nombre</label>
+          <div class="search-input-wrapper">
+            <span>🔍</span>
+            <input type="text" id="inputBuscarDoc" placeholder="Documento, nombre o correo..." />
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="btnBuscar">Buscar en servidor</button>
+        <button class="btn btn-secondary" id="btnMostrarTodos">Mostrar todos</button>
+      </div>
+
+      <!-- Directorio de clientes -->
+      <div class="card">
+        <div class="card-header clientes-toolbar">
+          <div class="clientes-header-meta">
+            <span class="card-title">Directorio de Clientes</span>
+            <span class="count-pill" id="totalClientes"><span class="pulse-dot green-dot"></span> 0 registros</span>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Cambiar vista">
+            <button type="button" class="view-toggle-btn active" id="btnVistaTabla">📋 Tabla</button>
+            <button type="button" class="view-toggle-btn" id="btnVistaTarjetas">🪪 Tarjetas</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper" id="contenedorTablaClientes">
+          <table id="tablaClientes">
+            <thead>
+              <tr>
+                <th>Documento</th>
+                <th>Cliente</th>
+                <th>Celular</th>
+                <th>Correo</th>
+                <th>Nacimiento</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="bodyClientes">
+              <tr><td colspan="6" class="table-empty">Cargando clientes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="contenedorTarjetasClientes" class="clientes-cards-grid hidden"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL CREAR / EDITAR CLIENTE -->
+<div class="modal-overlay hidden" id="modalCliente">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalClienteTitulo">Nuevo Cliente</span>
+      <button class="modal-close" id="btnCerrarModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="clienteModalAlert" class="modal-inline-alert hidden"></div>
+      <form id="formCliente" novalidate>
+        <!-- ID oculto para edición -->
+        <input type="hidden" id="clienteId" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cliDocumento">Documento <span class="required">*</span></label>
+            <input type="text" id="cliDocumento" placeholder="Ej: 1234567890" required />
+            <span class="field-error" id="errCliDocumento">El documento es obligatorio</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cliFechaNac">Fecha de Nacimiento</label>
+            <input type="date" id="cliFechaNac" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cliNombres">Nombres <span class="required">*</span></label>
+            <input type="text" id="cliNombres" placeholder="Ej: María Fernanda" required />
+            <span class="field-error" id="errCliNombres">El nombre es obligatorio</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cliApellidos">Apellidos <span class="required">*</span></label>
+            <input type="text" id="cliApellidos" placeholder="Ej: García López" required />
+            <span class="field-error" id="errCliApellidos">El apellido es obligatorio</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cliCelular">Celular</label>
+            <input type="tel" id="cliCelular" placeholder="Ej: 3101234567" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cliCorreo">Correo electrónico</label>
+            <input type="email" id="cliCorreo" placeholder="Ej: cliente@email.com" />
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="btnCancelarModal">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarCliente">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/clientes.js"></script>
+</body>
+</html>

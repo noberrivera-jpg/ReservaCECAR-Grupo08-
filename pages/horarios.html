@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Gestión de horarios laborales del centro de servicios ReservaCECAR." />
+  <title>Horarios Laborales – ReservaCECAR</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <style>
+    .hor-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .hor-kpi-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.85), rgba(10, 15, 28, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hor-kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .hor-kpi-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .hor-dias-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+    }
+    .hor-dia-chip {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .hor-dia-chip.active,
+    .hor-dia-chip:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent-blue);
+    }
+    .hor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .hor-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .hor-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--accent-blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .hor-view-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .hor-view-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .hor-view-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+    }
+
+    /* Vista semanal creativa por profesional */
+    .hor-grid-semanal {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.15rem;
+      padding: 1.25rem;
+    }
+    .hor-prof-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .hor-prof-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .hor-prof-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 0.75rem;
+    }
+    .hor-prof-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 0.92rem;
+      flex-shrink: 0;
+    }
+    .hor-day-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 12px;
+      background: rgba(8, 12, 20, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .hor-day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+    .hor-timeline-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .hor-timeline-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, #818cf8);
+      position: relative;
+    }
+    .hor-timeline-lunch {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #fbbf24;
+      border-radius: 999px;
+    }
+
+    /* Pills de días en modal masivo */
+    .dias-pills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .dia-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .dia-pill input {
+      margin: 0;
+      accent-color: var(--accent-blue);
+    }
+    .dia-pill:has(input:checked) {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent-blue);
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">📅</div>
+      <div class="sidebar-brand">ReservaCECAR<small>Centro de Servicios</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Principal</div>
+      <a href="../dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Gestión</div>
+      <a href="clientes.html" class="nav-item"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="especialidades.html" class="nav-item"><span class="nav-icon">🌟</span> Especialidades</a>
+      <a href="profesionales.html" class="nav-item"><span class="nav-icon">👨‍💼</span> Profesionales</a>
+      <a href="servicios.html" class="nav-item"><span class="nav-icon">🛎️</span> Servicios</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Operación</div>
+      <a href="horarios.html" class="nav-item active"><span class="nav-icon">🕐</span> Horarios</a>
+      <a href="eventualidades.html" class="nav-item"><span class="nav-icon">⚠️</span> Eventualidades</a>
+      <a href="disponibilidad.html" class="nav-item"><span class="nav-icon">📊</span> Disponibilidad</a>
+      <a href="reservas.html" class="nav-item"><span class="nav-icon">📋</span> Reservas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="avatarInicial">G</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="userName">Gestor</div>
+          <div class="sidebar-user-role" id="companyName">Centro de Servicios</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <nav class="navbar">
+      <div class="navbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <span class="navbar-title">Horarios Laborales</span>
+      </div>
+      <div class="navbar-right">
+        <span class="navbar-company">Centro de Servicios CECAR</span>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <div class="page-header">
+        <div class="page-header-info">
+          <h1>Planificador de Horarios</h1>
+          <p>Organiza la jornada semanal y descansos de almuerzo de cada profesional activo.</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-secondary" id="btnNuevoMasivo">📆 Horario Masivo</button>
+          <button class="btn btn-primary" id="btnNuevoHorario">➕ Nuevo Horario</button>
+        </div>
+      </div>
+
+      <!-- KPIs rápidos -->
+      <div class="hor-kpis">
+        <div class="hor-kpi-card">
+          <div>
+            <div class="hor-kpi-lbl">Jornadas Activas</div>
+            <div class="hor-kpi-val" id="kpiTotalHor">0</div>
+          </div>
+          <span style="font-size:1.6rem;">🕐</span>
+        </div>
+        <div class="hor-kpi-card">
+          <div>
+            <div class="hor-kpi-lbl">Profesionales Programados</div>
+            <div class="hor-kpi-val" style="color:var(--accent-blue);" id="kpiProfHor">0</div>
+          </div>
+          <span style="font-size:1.6rem;">👨‍💼</span>
+        </div>
+        <div class="hor-kpi-card">
+          <div>
+            <div class="hor-kpi-lbl">Con Descanso Almuerzo</div>
+            <div class="hor-kpi-val" style="color:#fbbf24;" id="kpiAlmHor">0</div>
+          </div>
+          <span style="font-size:1.6rem;">🍽️</span>
+        </div>
+      </div>
+
+      <!-- Chips rápidos por día -->
+      <div class="hor-dias-chips" id="chipsDiasHor">
+        <button type="button" class="hor-dia-chip active" data-dia="">Toda la semana</button>
+        <button type="button" class="hor-dia-chip" data-dia="1">Lunes</button>
+        <button type="button" class="hor-dia-chip" data-dia="2">Martes</button>
+        <button type="button" class="hor-dia-chip" data-dia="3">Miércoles</button>
+        <button type="button" class="hor-dia-chip" data-dia="4">Jueves</button>
+        <button type="button" class="hor-dia-chip" data-dia="5">Viernes</button>
+        <button type="button" class="hor-dia-chip" data-dia="6">Sábado</button>
+        <button type="button" class="hor-dia-chip" data-dia="7">Domingo</button>
+      </div>
+
+      <!-- Filtro por profesional + texto -->
+      <div class="filters-bar">
+        <div class="form-group" style="flex:1;min-width:200px;">
+          <label class="form-label">Buscar profesional</label>
+          <div class="search-input-wrapper">
+            <span>🔍</span>
+            <input type="text" id="inputBuscarHor" placeholder="Nombre del profesional..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Filtrar por profesional</label>
+          <select id="filtroProfesionalHorario">
+            <option value="">Todos los profesionales</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" id="btnFiltrarHorario">🔄 Actualizar</button>
+        <button class="btn btn-secondary" id="btnTodosHorarios">Limpiar</button>
+      </div>
+
+      <!-- Contenedor de horarios -->
+      <div class="card">
+        <div class="card-header hor-toolbar">
+          <div class="hor-meta">
+            <span class="card-title">Agenda Semanal del Equipo</span>
+            <span class="hor-count-pill" id="totalHorarios"><span class="pulse-dot green-dot"></span> 0 jornadas</span>
+          </div>
+          <div class="hor-view-switch" role="group" aria-label="Cambiar vista de horarios">
+            <button type="button" class="hor-view-btn active" id="btnVistaSemanalHor">🗓️ Agenda Semanal</button>
+            <button type="button" class="hor-view-btn" id="btnVistaTablaHor">📋 Tabla</button>
+          </div>
+        </div>
+
+        <div id="contenedorSemanalHorarios" class="hor-grid-semanal"></div>
+
+        <div class="table-wrapper hidden" id="contenedorTablaHorarios">
+          <table>
+            <thead>
+              <tr>
+                <th>Profesional</th>
+                <th>Día</th>
+                <th>Hora Inicio</th>
+                <th>Hora Fin</th>
+                <th>Almuerzo</th>
+                <th>Horario Almuerzo</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="bodyHorarios">
+              <tr><td colspan="7" class="table-empty">Cargando horarios...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL HORARIO INDIVIDUAL -->
+<div class="modal-overlay hidden" id="modalHorario">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="modalHorTitulo">Nuevo Horario</span>
+      <button class="modal-close" onclick="cerrarModalHor()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="formHorario" novalidate>
+        <input type="hidden" id="horId" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Profesional <span class="required">*</span></label>
+            <select id="horProfesional" required>
+              <option value="">Selecciona un profesional...</option>
+            </select>
+            <span class="field-error" id="errHorProfesional">Obligatorio</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Día de la semana <span class="required">*</span></label>
+            <select id="horDia" required>
+              <option value="">Selecciona un día...</option>
+              <option value="1">Lunes</option>
+              <option value="2">Martes</option>
+              <option value="3">Miércoles</option>
+              <option value="4">Jueves</option>
+              <option value="5">Viernes</option>
+              <option value="6">Sábado</option>
+              <option value="7">Domingo</option>
+            </select>
+            <span class="field-error" id="errHorDia">Obligatorio</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Hora inicio <span class="required">*</span></label>
+            <input type="time" id="horInicio" value="08:00" required />
+            <span class="field-error" id="errHorInicio">Obligatorio</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hora fin <span class="required">*</span></label>
+            <input type="time" id="horFin" value="17:00" required />
+            <span class="field-error" id="errHorFin">Hora fin debe ser mayor a inicio</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-check">
+            <input type="checkbox" id="horTieneAlmuerzo" checked />
+            <label for="horTieneAlmuerzo">Tiene descanso de almuerzo</label>
+          </div>
+        </div>
+
+        <div id="bloqueAlmuerzo">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Inicio almuerzo</label>
+              <input type="time" id="horInicioAlm" value="12:00" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fin almuerzo</label>
+              <input type="time" id="horFinAlm" value="13:00" />
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModalHor()">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarHorario">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL HORARIO MASIVO -->
+<div class="modal-overlay hidden" id="modalMasivo">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title">Registrar Horarios Masivos (Lote)</span>
+      <button class="modal-close" onclick="cerrarModalMasivo()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:1rem;color:var(--text-secondary);font-size:0.9rem;">
+        Selecciona el profesional activo, marca los días laborales y define la jornada para registrarlos en bloque.
+      </p>
+      <div class="form-group">
+        <label class="form-label">Profesional <span class="required">*</span></label>
+        <select id="masivoProfesional">
+          <option value="">Selecciona un profesional...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Días de la semana <span class="required">*</span></label>
+        <div class="dias-pills-grid">
+          <label class="dia-pill"><input type="checkbox" id="dia1" value="1" checked><span>Lunes</span></label>
+          <label class="dia-pill"><input type="checkbox" id="dia2" value="2" checked><span>Martes</span></label>
+          <label class="dia-pill"><input type="checkbox" id="dia3" value="3" checked><span>Miércoles</span></label>
+          <label class="dia-pill"><input type="checkbox" id="dia4" value="4" checked><span>Jueves</span></label>
+          <label class="dia-pill"><input type="checkbox" id="dia5" value="5" checked><span>Viernes</span></label>
+          <label class="dia-pill"><input type="checkbox" id="dia6" value="6"><span>Sábado</span></label>
+          <label class="dia-pill"><input type="checkbox" id="dia7" value="7"><span>Domingo</span></label>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Hora inicio <span class="required">*</span></label>
+          <input type="time" id="masivoInicio" value="08:00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hora fin <span class="required">*</span></label>
+          <input type="time" id="masivoFin" value="17:00" />
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-check">
+          <input type="checkbox" id="masivoTieneAlm" checked />
+          <label for="masivoTieneAlm">Tiene descanso de almuerzo</label>
+        </div>
+      </div>
+      <div id="bloqueAlmMasivo">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Inicio almuerzo</label>
+            <input type="time" id="masivoInicioAlm" value="12:00" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fin almuerzo</label>
+            <input type="time" id="masivoFinAlm" value="13:00" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModalMasivo()">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarMasivo">Guardar Horarios</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/horarios.js"></script>
+</body>
+</html>

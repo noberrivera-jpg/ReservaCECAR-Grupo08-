@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Gestión integral de reservas de citas en ReservaCECAR." />
+  <title>Reservas – ReservaCECAR</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <style>
+    .res-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .res-kpi-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.85), rgba(10, 15, 28, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .res-kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .res-kpi-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .res-estado-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+    }
+    .res-chip {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 0.42rem 0.95rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .res-chip.active,
+    .res-chip:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent-blue);
+    }
+    .res-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .res-view-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .res-view-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .res-view-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+    }
+    .res-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1rem;
+      padding: 1.25rem;
+    }
+    .res-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .res-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .res-card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      justify-content: space-between;
+    }
+    .res-date-box {
+      min-width: 58px;
+      padding: 0.45rem 0.6rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(99, 102, 241, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .res-date-day {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--accent-blue);
+      line-height: 1;
+    }
+    .res-date-month {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .res-card-meta {
+      background: rgba(8, 12, 20, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .res-card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.45rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 0.75rem;
+    }
+    .detalle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">📅</div>
+      <div class="sidebar-brand">ReservaCECAR<small>Centro de Servicios</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Principal</div>
+      <a href="../dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Gestión</div>
+      <a href="clientes.html" class="nav-item"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="especialidades.html" class="nav-item"><span class="nav-icon">🌟</span> Especialidades</a>
+      <a href="profesionales.html" class="nav-item"><span class="nav-icon">👨‍💼</span> Profesionales</a>
+      <a href="servicios.html" class="nav-item"><span class="nav-icon">🛎️</span> Servicios</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Operación</div>
+      <a href="horarios.html" class="nav-item"><span class="nav-icon">🕐</span> Horarios</a>
+      <a href="eventualidades.html" class="nav-item"><span class="nav-icon">⚠️</span> Eventualidades</a>
+      <a href="disponibilidad.html" class="nav-item"><span class="nav-icon">📊</span> Disponibilidad</a>
+      <a href="reservas.html" class="nav-item active"><span class="nav-icon">📋</span> Reservas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="avatarInicial">G</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="userName">Gestor</div>
+          <div class="sidebar-user-role" id="companyName">Centro de Servicios</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <nav class="navbar">
+      <div class="navbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <span class="navbar-title">Reservas</span>
+      </div>
+      <div class="navbar-right">
+        <span class="navbar-company">Centro de Servicios CECAR</span>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <div class="page-header">
+        <div class="page-header-info">
+          <h1>Agenda de Reservas</h1>
+          <p>Administra, consulta, reprograma y cancela las citas de tus clientes en tiempo real.</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" id="btnNuevaReserva">➕ Nueva Reserva</button>
+        </div>
+      </div>
+
+      <!-- KPIs rápidos -->
+      <div class="res-kpis">
+        <div class="res-kpi-card">
+          <div>
+            <div class="res-kpi-lbl">Total Reservas</div>
+            <div class="res-kpi-val" id="kpiTotalRes">0</div>
+          </div>
+          <span style="font-size:1.6rem;">📋</span>
+        </div>
+        <div class="res-kpi-card">
+          <div>
+            <div class="res-kpi-lbl">Activas / Confirmadas</div>
+            <div class="res-kpi-val" style="color:#34d399;" id="kpiActivasRes">0</div>
+          </div>
+          <span style="font-size:1.6rem;">✅</span>
+        </div>
+        <div class="res-kpi-card">
+          <div>
+            <div class="res-kpi-lbl">Canceladas</div>
+            <div class="res-kpi-val" style="color:#fb7185;" id="kpiCanceladasRes">0</div>
+          </div>
+          <span style="font-size:1.6rem;">❌</span>
+        </div>
+      </div>
+
+      <!-- Chips por estado -->
+      <div class="res-estado-chips" id="chipsEstadoRes">
+        <button type="button" class="res-chip active" data-estado="">Todas</button>
+        <button type="button" class="res-chip" data-estado="ACTIVA">✅ Activas / Confirmadas</button>
+        <button type="button" class="res-chip" data-estado="CANCELADA">❌ Canceladas</button>
+      </div>
+
+      <!-- Filtros por texto y rango de fechas -->
+      <div class="filters-bar">
+        <div class="form-group" style="flex:1;min-width:200px;">
+          <label class="form-label">Buscar cita</label>
+          <div class="search-input-wrapper">
+            <span>🔍</span>
+            <input type="text" id="inputBuscarRes" placeholder="Cliente, servicio o profesional..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha inicio</label>
+          <input type="date" id="filtroFechaInicio" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha fin</label>
+          <input type="date" id="filtroFechaFin" />
+        </div>
+        <button class="btn btn-secondary" id="btnFiltrarReservas">🔍 Filtrar</button>
+        <button class="btn btn-secondary" id="btnTodasReservas">Todas</button>
+      </div>
+
+      <!-- Lista de reservas -->
+      <div class="card">
+        <div class="card-header res-toolbar">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <span class="card-title">Citas Programadas</span>
+            <span class="text-muted" id="totalReservas" style="font-size:.875rem"></span>
+          </div>
+          <div class="res-view-switch" role="group" aria-label="Cambiar vista de reservas">
+            <button type="button" class="res-view-btn active" id="btnVistaTarjetasRes">🪪 Tarjetas</button>
+            <button type="button" class="res-view-btn" id="btnVistaTablaRes">📋 Tabla</button>
+          </div>
+        </div>
+
+        <div id="contenedorTarjetasReservas" class="res-cards-grid"></div>
+
+        <div class="table-wrapper hidden" id="contenedorTablaReservas">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Fecha y Hora</th>
+                <th>Servicio</th>
+                <th>Cliente</th>
+                <th>Profesional</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="bodyReservas">
+              <tr><td colspan="7" class="table-empty">Cargando reservas...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL CREAR RESERVA -->
+<div class="modal-overlay hidden" id="modalReserva">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="modalResTitulo">Nueva Reserva</span>
+      <button class="modal-close" onclick="cerrarModalRes()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="formReserva" novalidate>
+        <input type="hidden" id="resId" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Fecha y Hora <span class="required">*</span></label>
+            <input type="datetime-local" id="resFecha" required />
+            <span class="field-error" id="errResFecha">Selecciona una fecha y hora futura</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Servicio <span class="required">*</span></label>
+            <select id="resServicio" required>
+              <option value="">Selecciona un servicio...</option>
+            </select>
+            <span class="field-error" id="errResServicio">Selecciona un servicio</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Profesional (opcional)</label>
+          <select id="resProfesional">
+            <option value="">Asignación automática (cualquiera disponible)</option>
+          </select>
+        </div>
+
+        <div id="avisoHorarioCita" class="hidden" style="margin-bottom:1rem;padding:0.75rem 1rem;border-radius:12px;font-size:0.84rem;font-weight:600;"></div>
+
+        <div style="display:flex;gap:0.75rem;margin-bottom:1rem" id="toggleCliente">
+          <button type="button" class="btn btn-primary" id="btnClienteRegistrado" onclick="mostrarTipoCliente('registrado')">👤 Cliente Registrado</button>
+          <button type="button" class="btn btn-secondary" id="btnClienteNuevo" onclick="mostrarTipoCliente('nuevo')">🆕 Cliente Nuevo</button>
+        </div>
+
+        <div id="bloqueClienteRegistrado">
+          <div class="card" style="padding:1rem;margin-bottom:1rem;background:var(--bg-tertiary)">
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label class="form-label">Seleccionar cliente del directorio <span class="required">*</span></label>
+              <select id="selectClienteRes">
+                <option value="">Cargando clientes...</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:.75rem;align-items:flex-end">
+              <div class="form-group" style="flex:1;margin-bottom:0">
+                <label class="form-label">O buscar rápido por documento</label>
+                <input type="text" id="buscarDocRes" placeholder="Número de documento..." />
+              </div>
+              <button type="button" class="btn btn-secondary" id="btnBuscarClienteRes">🔍 Buscar</button>
+            </div>
+            <div id="infoClienteEncontrado" class="hidden" style="margin-top:0.85rem;padding:.7rem;background:rgba(56,189,248,.1);border:1px solid var(--accent-blue);border-radius:var(--radius-md)">
+              <strong id="nombreClienteEncontrado"></strong><br>
+              <small id="docClienteEncontrado" style="color:var(--text-muted)"></small>
+              <input type="hidden" id="resClienteId" />
+            </div>
+          </div>
+        </div>
+
+        <div id="bloqueClienteNuevo" class="hidden">
+          <div class="card" style="padding:1rem;background:var(--bg-tertiary)">
+            <p style="font-size:.85rem;margin-bottom:1rem;color:var(--text-secondary)">
+              El cliente nuevo se registrará automáticamente junto con la reserva.
+            </p>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Documento <span class="required">*</span></label>
+                <input type="text" id="resNuevoDoc" placeholder="Número de documento" />
+                <span class="field-error" id="errResDoc">Obligatorio</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Celular</label>
+                <input type="tel" id="resNuevoCelular" placeholder="Ej: 3101234567" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Nombres <span class="required">*</span></label>
+                <input type="text" id="resNuevoNombres" placeholder="Nombres del cliente" />
+                <span class="field-error" id="errResNombres">Obligatorio</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Apellidos <span class="required">*</span></label>
+                <input type="text" id="resNuevoApellidos" placeholder="Apellidos del cliente" />
+                <span class="field-error" id="errResApellidos">Obligatorio</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModalRes()">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarRes">Guardar Reserva</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR RESERVA -->
+<div class="modal-overlay hidden" id="modalEditarRes">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalEditResTitulo">Editar Reserva</span>
+      <button class="modal-close" onclick="cerrarModalEditarRes()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="formEditarRes">
+        <input type="hidden" id="editResId" />
+        <div class="form-group">
+          <label class="form-label">Fecha y Hora <span class="required">*</span></label>
+          <input type="datetime-local" id="editResFecha" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Servicio <span class="required">*</span></label>
+          <select id="editResServicio" required>
+            <option value="">Selecciona un servicio...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profesional</label>
+          <select id="editResProfesional">
+            <option value="">Sin cambio de profesional</option>
+          </select>
+        </div>
+        <div id="avisoHorarioEditCita" class="hidden" style="margin-top:0.5rem;padding:0.75rem 1rem;border-radius:12px;font-size:0.84rem;font-weight:600;"></div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModalEditarRes()">Cancelar</button>
+      <button class="btn btn-warning" id="btnActualizarRes">Actualizar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALLE RESERVA -->
+<div class="modal-overlay hidden" id="modalDetalleRes">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🔍 Detalle de la Reserva</span>
+      <button class="modal-close" onclick="cerrarModalDetalleRes()">✕</button>
+    </div>
+    <div class="modal-body" id="contenidoDetalleRes"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModalDetalleRes()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/reservas.js"></script>
+</body>
+</html>

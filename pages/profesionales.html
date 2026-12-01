@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Gestión de profesionales del centro de servicios ReservaCECAR." />
+  <title>Profesionales – ReservaCECAR</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <style>
+    .status-checklist {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.48rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .check-pill input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+      margin: 0;
+    }
+    .check-pill.activo-pill:has(input:checked) {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .check-pill.inactivo-pill:has(input:checked) {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fb7185;
+    }
+    .modal-inline-alert {
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">📅</div>
+      <div class="sidebar-brand">ReservaCECAR<small>Centro de Servicios</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Principal</div>
+      <a href="../dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Gestión</div>
+      <a href="clientes.html" class="nav-item"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="especialidades.html" class="nav-item"><span class="nav-icon">🌟</span> Especialidades</a>
+      <a href="profesionales.html" class="nav-item active"><span class="nav-icon">👨‍💼</span> Profesionales</a>
+      <a href="servicios.html" class="nav-item"><span class="nav-icon">🛎️</span> Servicios</a>
+      <div class="sidebar-section-title" style="margin-top:.75rem">Operación</div>
+      <a href="horarios.html" class="nav-item"><span class="nav-icon">🕐</span> Horarios</a>
+      <a href="eventualidades.html" class="nav-item"><span class="nav-icon">⚠️</span> Eventualidades</a>
+      <a href="disponibilidad.html" class="nav-item"><span class="nav-icon">📊</span> Disponibilidad</a>
+      <a href="reservas.html" class="nav-item"><span class="nav-icon">📋</span> Reservas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="avatarInicial">G</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="userName">Usuario</div>
+          <div class="sidebar-user-role" id="companyName">Centro de Servicios</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <nav class="navbar">
+      <div class="navbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <span class="navbar-title">Profesionales</span>
+      </div>
+      <div class="navbar-right">
+        <span class="navbar-company">Centro de Servicios CECAR</span>
+      </div>
+    </nav>
+
+    <main class="page-content">
+      <div class="page-header">
+        <div class="page-header-info">
+          <h1>Gestión de Profesionales</h1>
+          <p>Administra el equipo de profesionales: información, estado y especialidad.</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" id="btnNuevoPro">➕ Nuevo Profesional</button>
+        </div>
+      </div>
+
+      <!-- Filtros con buscador y checklist de estado -->
+      <div class="filters-bar">
+        <div class="form-group" style="flex:1;min-width:220px;">
+          <label class="form-label">Buscar profesional</label>
+          <div class="search-input-wrapper">
+            <span>🔍</span>
+            <input type="text" id="inputBuscarPro" placeholder="Documento, nombre o especialidad..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado (Checklist)</label>
+          <div class="status-checklist">
+            <label class="check-pill activo-pill">
+              <input type="checkbox" id="chkFiltroActivo" checked />
+              <span class="pulse-dot green-dot"></span>
+              <span>Activo</span>
+            </label>
+            <label class="check-pill inactivo-pill">
+              <input type="checkbox" id="chkFiltroInactivo" checked />
+              <span class="pulse-dot red-dot"></span>
+              <span>No activo</span>
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="btnFiltrar">🔄 Actualizar</button>
+      </div>
+
+      <!-- Tabla -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Lista de Profesionales</span>
+          <span class="text-muted" id="totalProfesionales" style="font-size:.875rem"></span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Documento</th>
+                <th>Nombres</th>
+                <th>Apellidos</th>
+                <th>Especialidad</th>
+                <th>Porcentaje</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="bodyProfesionales">
+              <tr><td colspan="7" class="table-empty">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL CREAR / EDITAR -->
+<div class="modal-overlay hidden" id="modalPro">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="modalProTitulo">Nuevo Profesional</span>
+      <button class="modal-close" onclick="cerrarModalPro()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="proModalAlert" class="modal-inline-alert hidden"></div>
+      <form id="formPro" novalidate>
+        <input type="hidden" id="proId" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Documento <span class="required">*</span></label>
+            <input type="text" id="proDocumento" placeholder="Ej: 9876543210" required />
+            <span class="field-error" id="errProDocumento">Obligatorio</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha de Nacimiento</label>
+            <input type="date" id="proFechaNac" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nombres <span class="required">*</span></label>
+            <input type="text" id="proNombres" placeholder="Ej: Ana María" required />
+            <span class="field-error" id="errProNombres">Obligatorio</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Apellidos <span class="required">*</span></label>
+            <input type="text" id="proApellidos" placeholder="Ej: López Ruiz" required />
+            <span class="field-error" id="errProApellidos">Obligatorio</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Especialidad <span class="required">*</span></label>
+            <select id="proEspecialidad" required>
+              <option value="">Selecciona una especialidad...</option>
+            </select>
+            <span class="field-error" id="errProEspecialidad">Selecciona una especialidad</span>
+            <small id="notaProEspecialidad" class="text-muted hidden" style="display:block;margin-top:4px;font-size:.78rem;">La especialidad no se puede cambiar después de crear.</small>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Porcentaje (%) <span class="required">*</span></label>
+            <input type="number" id="proPorcentaje" placeholder="Ej: 40" min="0" max="100" required />
+            <span class="field-error" id="errProPorcentaje">Ingresa un porcentaje válido (0-100)</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-check">
+            <input type="checkbox" id="proEstado" checked />
+            <label for="proEstado">Profesional activo</label>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModalPro()">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarPro">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/profesionales.js"></script>
+</body>
+</html>

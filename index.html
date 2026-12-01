@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Plataforma de Gestión de Reservas del Centro de Servicios CECAR. Gestiona profesionales, servicios, horarios y citas de forma eficiente." />
+  <title>ReservaCECAR – Centro de Servicios CECAR</title>
+
+  <!-- Fuentes premium -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================
+       RESET Y VARIABLES
+       ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --clr-bg:        #060b15;
+      --clr-surface:   #0d1526;
+      --clr-glass:     rgba(13, 21, 38, 0.6);
+      --clr-border:    rgba(255,255,255,0.07);
+      --clr-cyan:      #22d3ee;
+      --clr-blue:      #38bdf8;
+      --clr-indigo:    #818cf8;
+      --clr-emerald:   #34d399;
+      --clr-crimson:   #f43f5e;
+      --clr-amber:     #fbbf24;
+      --text-primary:  #f1f5f9;
+      --text-secondary:#94a3b8;
+      --text-muted:    #475569;
+      --radius-sm:     6px;
+      --radius-md:     12px;
+      --radius-lg:     20px;
+      --radius-xl:     30px;
+      --radius-full:   999px;
+      --shadow-glow-cyan:   0 0 40px rgba(34, 211, 238, 0.15);
+      --shadow-glow-indigo: 0 0 40px rgba(129, 140, 248, 0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--clr-bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* =====================================================
+       NAVBAR
+       ===================================================== */
+    .lp-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 5%;
+      background: rgba(6, 11, 21, 0.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--clr-border);
+      transition: background 0.3s;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-brand-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--clr-cyan), var(--clr-indigo));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: var(--shadow-glow-cyan);
+    }
+
+    .nav-brand-text { color: var(--text-primary); }
+    .nav-brand-text span { color: var(--clr-cyan); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--clr-cyan); }
+
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, var(--clr-cyan), var(--clr-blue));
+      color: #060b15 !important;
+      font-weight: 800 !important;
+      font-size: 0.85rem !important;
+      padding: 0.55rem 1.3rem;
+      border-radius: var(--radius-full);
+      transition: transform 0.2s, box-shadow 0.2s !important;
+    }
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(34,211,238,0.3) !important;
+      color: #060b15 !important;
+    }
+
+    /* =====================================================
+       HERO SECTION
+       ===================================================== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 8rem 5% 5rem;
+      overflow: hidden;
+    }
+
+    /* Fondo animado tipo "nebulosa" */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.5;
+      animation: floatOrb 10s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 650px; height: 650px;
+      top: -15%; left: -10%;
+      background: radial-gradient(circle, rgba(34,211,238,0.3) 0%, transparent 70%);
+      animation-delay: 0s;
+    }
+    .orb-2 {
+      width: 500px; height: 500px;
+      top: 20%; right: -5%;
+      background: radial-gradient(circle, rgba(129,140,248,0.3) 0%, transparent 70%);
+      animation-delay: -3.5s;
+    }
+    .orb-3 {
+      width: 400px; height: 400px;
+      bottom: -10%; left: 35%;
+      background: radial-gradient(circle, rgba(52,211,153,0.2) 0%, transparent 70%);
+      animation-delay: -7s;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* Grid de partículas */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(34,211,238,0.08);
+      border: 1px solid rgba(34,211,238,0.25);
+      color: var(--clr-cyan);
+      padding: 0.4rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.75rem;
+    }
+
+    .live-dot {
+      width: 7px; height: 7px;
+      background: var(--clr-emerald);
+      border-radius: 50%;
+      animation: pulseLive 1.6s ease-in-out infinite;
+      box-shadow: 0 0 0 0 rgba(52,211,153,0.4);
+    }
+
+    @keyframes pulseLive {
+      0%  { box-shadow: 0 0 0 0 rgba(52,211,153,0.5); }
+      70% { box-shadow: 0 0 0 7px rgba(52,211,153,0); }
+      100%{ box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title .line-1 { color: var(--text-primary); }
+    .hero-title .line-2 {
+      background: linear-gradient(90deg, var(--clr-cyan) 0%, var(--clr-indigo) 50%, var(--clr-emerald) 100%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 5s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .hero-desc {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      max-width: 580px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: linear-gradient(135deg, var(--clr-cyan), var(--clr-indigo));
+      color: #060b15;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 0.9rem 2rem;
+      border-radius: var(--radius-full);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 10px 35px rgba(34,211,238,0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-hero-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 45px rgba(34,211,238,0.35); }
+    .btn-hero-primary:hover::after { opacity: 1; }
+
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: transparent;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.9rem 2rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--clr-border);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      backdrop-filter: blur(10px);
+    }
+    .btn-hero-secondary:hover {
+      border-color: rgba(34,211,238,0.4);
+      background: rgba(34,211,238,0.06);
+    }
+
+    /* Contador de stats hero */
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-stat-value {
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--clr-cyan), var(--clr-emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.2rem;
+    }
+
+    .hero-stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Mockup flotante derecha */
+    .hero-visual {
+      position: absolute;
+      right: 3%;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 1rem;
+      max-width: 400px;
+      animation: floatVisual 7s ease-in-out infinite;
+    }
+
+    @keyframes floatVisual {
+      0%, 100% { transform: translateY(-50%) translateY(0); }
+      50%       { transform: translateY(-50%) translateY(-16px); }
+    }
+
+    .vis-card {
+      background: var(--clr-glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.3rem;
+      transition: transform 0.3s;
+    }
+    .vis-card:hover { transform: scale(1.03); }
+
+    .vis-card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .vis-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .vis-number {
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .vis-number.cyan   { color: var(--clr-cyan); }
+    .vis-number.emerald{ color: var(--clr-emerald); }
+    .vis-number.indigo { color: var(--clr-indigo); }
+    .vis-number.amber  { color: var(--clr-amber); }
+
+    .vis-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 0.3rem;
+    }
+
+    .vis-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.4rem;
+    }
+
+    .vis-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .vis-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .vis-bar-track {
+      height: 5px;
+      background: rgba(255,255,255,0.08);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .vis-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      animation: barGrow 1.5s ease-out forwards;
+    }
+
+    @keyframes barGrow {
+      from { width: 0; }
+    }
+
+    .vis-slots {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.3rem;
+    }
+
+    .vis-slot-pill {
+      background: rgba(34,211,238,0.12);
+      border: 1px solid rgba(34,211,238,0.3);
+      color: var(--clr-cyan);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* =====================================================
+       SECTION: FEATURES
+       ===================================================== */
+    .section {
+      padding: 7rem 5%;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--clr-cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .section-header .section-desc {
+      margin: 0 auto;
+    }
+
+    /* Features grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feat-card {
+      background: var(--clr-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      cursor: default;
+    }
+
+    .feat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, var(--card-glow, rgba(34,211,238,0.07)) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .feat-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--card-accent, rgba(34,211,238,0.3));
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3), 0 0 30px var(--card-shadow, rgba(34,211,238,0.08));
+    }
+
+    .feat-icon {
+      width: 54px; height: 54px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.4rem;
+      position: relative;
+    }
+
+    .feat-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+      color: var(--text-primary);
+    }
+
+    .feat-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .feat-tag {
+      display: inline-block;
+      margin-top: 1.2rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* =====================================================
+       SECTION: CÓMO FUNCIONA (steps)
+       ===================================================== */
+    .how-section {
+      background: var(--clr-surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .how-section::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--clr-cyan), transparent);
+    }
+
+    .how-section::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--clr-indigo), transparent);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem;
+      position: relative;
+    }
+
+    /* Línea conector entre steps */
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 42px;
+      left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg,
+        transparent,
+        rgba(34,211,238,0.3) 20%,
+        rgba(129,140,248,0.3) 50%,
+        rgba(52,211,153,0.3) 80%,
+        transparent
+      );
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 1rem;
+      position: relative;
+    }
+
+    .step-number {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 900;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 1.2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* =====================================================
+       SECTION: MÓDULOS (tabla de módulos)
+       ===================================================== */
+    .modules-section {
+      position: relative;
+    }
+
+    .modules-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .modules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .mod-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.1rem;
+      padding: 1.2rem 1.4rem;
+      background: var(--clr-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.25s, transform 0.25s;
+      cursor: default;
+    }
+    .mod-item:hover {
+      border-color: rgba(34,211,238,0.3);
+      transform: translateX(6px);
+    }
+
+    .mod-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .mod-info strong {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .mod-info span {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Código-side derecha */
+    .code-panel {
+      background: rgba(6, 11, 21, 0.9);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .code-panel-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.2rem;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--clr-border);
+    }
+
+    .dot-red  { width:11px;height:11px;border-radius:50%;background:#ef4444; }
+    .dot-yellow{width:11px;height:11px;border-radius:50%;background:#eab308; }
+    .dot-green { width:11px;height:11px;border-radius:50%;background:#22c55e; }
+
+    .code-panel-title {
+      flex: 1;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-left: -1.5rem;
+    }
+
+    .code-body {
+      padding: 1.5rem 1.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.8;
+    }
+
+    .code-line { display: flex; gap: 1.5rem; }
+    .code-line-num { color: var(--text-muted); min-width: 20px; text-align: right; user-select: none; }
+    .code-line-code { color: var(--text-secondary); }
+    .tok-purple { color: #c084fc; }
+    .tok-blue   { color: #60a5fa; }
+    .tok-green  { color: var(--clr-emerald); }
+    .tok-cyan   { color: var(--clr-cyan); }
+    .tok-orange { color: #fb923c; }
+    .tok-gray   { color: #64748b; }
+
+    /* =====================================================
+       SECTION: STATS / NÚMEROS
+       ===================================================== */
+    .numbers-section {
+      background: linear-gradient(135deg, rgba(34,211,238,0.04) 0%, rgba(129,140,248,0.04) 100%);
+      border-top: 1px solid var(--clr-border);
+      border-bottom: 1px solid var(--clr-border);
+    }
+
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0;
+    }
+
+    .num-item {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border-right: 1px solid var(--clr-border);
+      transition: background 0.2s;
+    }
+    .num-item:last-child { border-right: none; }
+    .num-item:hover { background: rgba(34,211,238,0.03); }
+
+    .num-value {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .num-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .num-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    /* =====================================================
+       CTA FINAL
+       ===================================================== */
+    .cta-section {
+      position: relative;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .cta-glow {
+      position: absolute;
+      width: 700px; height: 400px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(34,211,238,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-card {
+      position: relative;
+      z-index: 1;
+      background: var(--clr-glass);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(34,211,238,0.2);
+      border-radius: var(--radius-xl);
+      padding: 4.5rem 3rem;
+      max-width: 760px;
+      margin: 0 auto;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.4), var(--shadow-glow-cyan);
+    }
+
+    .cta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(52,211,153,0.1);
+      border: 1px solid rgba(52,211,153,0.3);
+      color: var(--clr-emerald);
+      padding: 0.35rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.5rem;
+    }
+
+    .cta-title {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .cta-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 2.5rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.65;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================
+       FOOTER
+       ===================================================== */
+    .lp-footer {
+      background: var(--clr-surface);
+      border-top: 1px solid var(--clr-border);
+      padding: 2.5rem 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--clr-cyan); }
+
+    .footer-copy {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================
+       SCROLL REVEAL (simple)
+       ===================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* =====================================================
+       RESPONSIVE
+       ===================================================== */
+    @media (max-width: 1100px) {
+      .hero-visual { display: none; }
+      .hero-content { max-width: 100%; }
+    }
+
+    @media (max-width: 860px) {
+      .modules-layout { grid-template-columns: 1fr; }
+      .code-panel { display: none; }
+      .nav-links { display: none; }
+      .steps-grid::before { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 7rem 5% 4rem; }
+      .hero-actions { flex-direction: column; }
+      .btn-hero-primary, .btn-hero-secondary { width: 100%; justify-content: center; }
+      .hero-stats { gap: 1.5rem; }
+      .lp-footer { flex-direction: column; text-align: center; }
+      .num-item { border-right: none; border-bottom: 1px solid var(--clr-border); }
+      .num-item:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="lp-nav" id="mainNav">
+    <div class="nav-brand">
+      <div class="nav-brand-icon">📅</div>
+      <div class="nav-brand-text">Reserva<span>CECAR</span></div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="#caracteristicas">Características</a></li>
+      <li><a href="#como-funciona">Cómo funciona</a></li>
+      <li><a href="#modulos">Módulos</a></li>
+      <li><a href="login.html" class="nav-cta">🚀 Acceder al sistema</a></li>
+    </ul>
+
+    <a href="login.html" class="btn-hero-primary" style="display:flex;align-items:center;gap:0.5rem;padding:0.55rem 1.2rem;font-size:0.85rem;border-radius:999px;border:none;" id="navMobileCta">
+      Acceder
+    </a>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="inicio">
+    <div class="hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="hero-grid"></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <div class="live-dot"></div>
+        Sistema activo · Centro de Servicios CECAR
+      </div>
+
+      <h1 class="hero-title">
+        <span class="line-1">Gestión inteligente<br>de</span>
+        <span class="line-2"> citas & reservas</span>
+      </h1>
+
+      <p class="hero-desc">
+        Plataforma institucional para administrar profesionales, servicios, horarios laborales, disponibilidad en tiempo real y reservas de forma eficiente, segura y sin complicaciones.
+      </p>
+
+      <div class="hero-actions">
+        <a href="login.html" class="btn-hero-primary">
+          🚀 Ingresar al sistema <span>→</span>
+        </a>
+        <a href="#caracteristicas" class="btn-hero-secondary">
+          📖 Ver funcionalidades
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-value" id="hStatPro">—</span>
+          <span class="hero-stat-label">Profesionales</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value" id="hStatSrv">—</span>
+          <span class="hero-stat-label">Servicios</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value" id="hStatRes">—</span>
+          <span class="hero-stat-label">Reservas totales</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value">10</span>
+          <span class="hero-stat-label">Módulos activos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel flotante con métricas visuales -->
+    <div class="hero-visual">
+      <div class="vis-card">
+        <div class="vis-label">Reservas hoy</div>
+        <div class="vis-number cyan" id="visReservasHoy">...</div>
+        <div class="vis-sub">confirmadas en el sistema</div>
+      </div>
+
+      <div class="vis-card">
+        <div class="vis-label">Profesionales</div>
+        <div class="vis-number emerald" id="visProfesionales">...</div>
+        <div class="vis-sub">especialistas activos</div>
+      </div>
+
+      <div class="vis-card full-width">
+        <div class="vis-label">Ocupación por servicio</div>
+        <div class="vis-bar-row">
+          <div class="vis-bar-item">
+            <div class="vis-bar-top"><span>Barbería</span><span style="color:var(--clr-cyan)">78%</span></div>
+            <div class="vis-bar-track"><div class="vis-bar-fill" style="width:78%;background:linear-gradient(90deg,var(--clr-cyan),var(--clr-blue))"></div></div>
+          </div>
+          <div class="vis-bar-item">
+            <div class="vis-bar-top"><span>Uñas</span><span style="color:var(--clr-emerald)">54%</span></div>
+            <div class="vis-bar-track"><div class="vis-bar-fill" style="width:54%;background:linear-gradient(90deg,var(--clr-emerald),#86efac)"></div></div>
+          </div>
+          <div class="vis-bar-item">
+            <div class="vis-bar-top"><span>Masajes</span><span style="color:var(--clr-indigo)">42%</span></div>
+            <div class="vis-bar-track"><div class="vis-bar-fill" style="width:42%;background:linear-gradient(90deg,var(--clr-indigo),#c4b5fd)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vis-card full-width">
+        <div class="vis-label">Slots disponibles hoy</div>
+        <div class="vis-slots">
+          <span class="vis-slot-pill">08:00</span>
+          <span class="vis-slot-pill">09:30</span>
+          <span class="vis-slot-pill">10:00</span>
+          <span class="vis-slot-pill">11:00</span>
+          <span class="vis-slot-pill">14:00</span>
+          <span class="vis-slot-pill">15:30</span>
+          <span class="vis-slot-pill">16:00</span>
+          <span class="vis-slot-pill">17:00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section class="section" id="caracteristicas">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">✦ Características del sistema</div>
+      <h2 class="section-title">Todo lo que necesitas<br>en un solo lugar</h2>
+      <p class="section-desc">Una plataforma integral diseñada para centros de servicios que gestionan múltiples profesionales, especialidades y flujos de reservas.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feat-card reveal" style="--card-glow:rgba(34,211,238,0.07);--card-accent:rgba(34,211,238,0.3);--card-shadow:rgba(34,211,238,0.08);">
+        <div class="feat-icon" style="background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.25);">📋</div>
+        <div class="feat-title">Gestión de Reservas</div>
+        <div class="feat-desc">Registra, edita y cancela citas de clientes registrados o nuevos. Seguimiento de estado en tiempo real: confirmada, pendiente o cancelada.</div>
+        <span class="feat-tag" style="background:rgba(34,211,238,0.1);color:var(--clr-cyan);">Reservas</span>
+      </div>
+
+      <div class="feat-card reveal" style="--card-glow:rgba(52,211,153,0.07);--card-accent:rgba(52,211,153,0.3);--card-shadow:rgba(52,211,153,0.08);">
+        <div class="feat-icon" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.25);">👨‍⚕️</div>
+        <div class="feat-title">Equipo Profesional</div>
+        <div class="feat-desc">Administra el directorio completo de profesionales, sus especialidades, comisiones y estado de actividad en el centro.</div>
+        <span class="feat-tag" style="background:rgba(52,211,153,0.1);color:var(--clr-emerald);">Profesionales</span>
+      </div>
+
+      <div class="feat-card reveal" style="--card-glow:rgba(129,140,248,0.07);--card-accent:rgba(129,140,248,0.3);--card-shadow:rgba(129,140,248,0.08);">
+        <div class="feat-icon" style="background:rgba(129,140,248,0.1);border:1px solid rgba(129,140,248,0.25);">🕐</div>
+        <div class="feat-title">Jornadas Laborales</div>
+        <div class="feat-desc">Configura horarios individuales o masivos por día de semana. Define horas de entrada, salida y tiempos de descanso para cada profesional.</div>
+        <span class="feat-tag" style="background:rgba(129,140,248,0.1);color:var(--clr-indigo);">Horarios</span>
+      </div>
+
+      <div class="feat-card reveal" style="--card-glow:rgba(251,191,36,0.07);--card-accent:rgba(251,191,36,0.3);--card-shadow:rgba(251,191,36,0.08);">
+        <div class="feat-icon" style="background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.25);">⚠️</div>
+        <div class="feat-title">Control de Eventualidades</div>
+        <div class="feat-desc">Registra incapacidades, vacaciones o permisos temporales de los profesionales con detección automática de conflictos con citas agendadas.</div>
+        <span class="feat-tag" style="background:rgba(251,191,36,0.1);color:var(--clr-amber);">Eventualidades</span>
+      </div>
+
+      <div class="feat-card reveal" style="--card-glow:rgba(34,211,238,0.07);--card-accent:rgba(34,211,238,0.3);--card-shadow:rgba(34,211,238,0.08);">
+        <div class="feat-icon" style="background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.25);">📊</div>
+        <div class="feat-title">Disponibilidad en Tiempo Real</div>
+        <div class="feat-desc">Visualiza los turnos libres por fecha, servicio y profesional. Selecciona un slot con un clic y pasa directamente a agendar la cita.</div>
+        <span class="feat-tag" style="background:rgba(34,211,238,0.1);color:var(--clr-cyan);">Disponibilidad</span>
+      </div>
+
+      <div class="feat-card reveal" style="--card-glow:rgba(244,63,94,0.07);--card-accent:rgba(244,63,94,0.3);--card-shadow:rgba(244,63,94,0.08);">
+        <div class="feat-icon" style="background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);">👥</div>
+        <div class="feat-title">Base de Clientes</div>
+        <div class="feat-desc">Mantén un registro completo de tus clientes con documentos, datos de contacto y vínculo directo con su historial de reservas.</div>
+        <span class="feat-tag" style="background:rgba(244,63,94,0.1);color:var(--clr-crimson);">Clientes</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CÓMO FUNCIONA ===== -->
+  <section class="section how-section" id="como-funciona">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">✦ Flujo de trabajo</div>
+      <h2 class="section-title">Cómo funciona el sistema</h2>
+      <p class="section-desc">En cuatro pasos simples, gestiona toda la operación de tu centro de servicios de forma eficiente.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-item reveal">
+        <div class="step-number" style="background:rgba(34,211,238,0.12);border:1.5px solid rgba(34,211,238,0.3);color:var(--clr-cyan);">01</div>
+        <div class="step-title">Configura el catálogo</div>
+        <div class="step-desc">Registra especialidades, profesionales y servicios con sus precios y duraciones estimadas.</div>
+      </div>
+
+      <div class="step-item reveal">
+        <div class="step-number" style="background:rgba(129,140,248,0.12);border:1.5px solid rgba(129,140,248,0.3);color:var(--clr-indigo);">02</div>
+        <div class="step-title">Define los horarios</div>
+        <div class="step-desc">Asigna jornadas laborales por día y profesional, o hazlo masivamente para toda la semana.</div>
+      </div>
+
+      <div class="step-item reveal">
+        <div class="step-number" style="background:rgba(52,211,153,0.12);border:1.5px solid rgba(52,211,153,0.3);color:var(--clr-emerald);">03</div>
+        <div class="step-title">Consulta disponibilidad</div>
+        <div class="step-desc">Selecciona fecha, servicio y profesional para ver automáticamente los turnos disponibles.</div>
+      </div>
+
+      <div class="step-item reveal">
+        <div class="step-number" style="background:rgba(251,191,36,0.12);border:1.5px solid rgba(251,191,36,0.3);color:var(--clr-amber);">04</div>
+        <div class="step-title">Agenda la cita</div>
+        <div class="step-desc">Registra la reserva para clientes nuevos o existentes. Administra, edita y cancela con trazabilidad completa.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MÓDULOS ===== -->
+  <section class="section modules-section" id="modulos">
+    <div class="modules-layout">
+      <div>
+        <div class="section-eyebrow reveal">✦ Módulos disponibles</div>
+        <h2 class="section-title reveal">Control total del<br>centro de servicios</h2>
+        <p class="section-desc reveal" style="margin-bottom:2rem;">Accede a todos los módulos desde un dashboard centralizado con navegación rápida y segura.</p>
+
+        <div class="modules-list">
+          <div class="mod-item reveal">
+            <div class="mod-icon">👤</div>
+            <div class="mod-info">
+              <strong>Gestión de Clientes</strong>
+              <span>Registro, edición y seguimiento de la base de clientes del centro</span>
+            </div>
+          </div>
+          <div class="mod-item reveal">
+            <div class="mod-icon">🌟</div>
+            <div class="mod-info">
+              <strong>Especialidades</strong>
+              <span>Categorías que articulan a los profesionales con sus servicios</span>
+            </div>
+          </div>
+          <div class="mod-item reveal">
+            <div class="mod-icon">🛎️</div>
+            <div class="mod-info">
+              <strong>Catálogo de Servicios</strong>
+              <span>Precios, duraciones y vinculación por especialidad</span>
+            </div>
+          </div>
+          <div class="mod-item reveal">
+            <div class="mod-icon">📊</div>
+            <div class="mod-info">
+              <strong>Consulta de Disponibilidad</strong>
+              <span>Visualizador de slots libres con agenda diaria interactiva</span>
+            </div>
+          </div>
+          <div class="mod-item reveal">
+            <div class="mod-icon">📋</div>
+            <div class="mod-info">
+              <strong>Reservas y Citas</strong>
+              <span>CRUD completo con estados, cancelaciones y trazabilidad</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de código decorativo -->
+      <div class="code-panel reveal">
+        <div class="code-panel-header">
+          <div class="dot-red"></div>
+          <div class="dot-yellow"></div>
+          <div class="dot-green"></div>
+          <div class="code-panel-title">reserva.js — API call</div>
+        </div>
+        <div class="code-body">
+          <div class="code-line"><span class="code-line-num">1</span><span class="code-line-code tok-gray">// Crear nueva reserva</span></div>
+          <div class="code-line"><span class="code-line-num">2</span><span class="code-line-code"><span class="tok-purple">async function</span> <span class="tok-blue">crearReserva</span>(datos) {</span></div>
+          <div class="code-line"><span class="code-line-num">3</span><span class="code-line-code">  <span class="tok-purple">const</span> res = <span class="tok-purple">await</span> <span class="tok-blue">apiFetch</span>(</span></div>
+          <div class="code-line"><span class="code-line-num">4</span><span class="code-line-code">    <span class="tok-green">'/api/reservas'</span>, {</span></div>
+          <div class="code-line"><span class="code-line-num">5</span><span class="code-line-code">    method: <span class="tok-green">'POST'</span>,</span></div>
+          <div class="code-line"><span class="code-line-num">6</span><span class="code-line-code">    body: {</span></div>
+          <div class="code-line"><span class="code-line-num">7</span><span class="code-line-code">      servicioId: datos.<span class="tok-cyan">servicioId</span>,</span></div>
+          <div class="code-line"><span class="code-line-num">8</span><span class="code-line-code">      profesionalId: datos.<span class="tok-cyan">profesionalId</span>,</span></div>
+          <div class="code-line"><span class="code-line-num">9</span><span class="code-line-code">      fechaHora: datos.<span class="tok-cyan">fechaHora</span>,</span></div>
+          <div class="code-line"><span class="code-line-num">10</span><span class="code-line-code">      clienteId: datos.<span class="tok-cyan">clienteId</span></span></div>
+          <div class="code-line"><span class="code-line-num">11</span><span class="code-line-code">    }</span></div>
+          <div class="code-line"><span class="code-line-num">12</span><span class="code-line-code">  });</span></div>
+          <div class="code-line"><span class="code-line-num">13</span><span class="code-line-code">  <span class="tok-purple">return</span> parseResponse(res);</span></div>
+          <div class="code-line"><span class="code-line-num">14</span><span class="code-line-code">}</span></div>
+          <div class="code-line"><span class="code-line-num">15</span><span class="code-line-code"></span></div>
+          <div class="code-line"><span class="code-line-num">16</span><span class="code-line-code tok-gray">// Consultar disponibilidad</span></div>
+          <div class="code-line"><span class="code-line-num">17</span><span class="code-line-code"><span class="tok-purple">const</span> slots = <span class="tok-purple">await</span> <span class="tok-blue">apiFetch</span>(</span></div>
+          <div class="code-line"><span class="code-line-num">18</span><span class="code-line-code">  <span class="tok-green">'/api/agenda'</span> +</span></div>
+          <div class="code-line"><span class="code-line-num">19</span><span class="code-line-code">  <span class="tok-orange">`?fecha=<span class="tok-cyan">${fecha}</span></span></span></div>
+          <div class="code-line"><span class="code-line-num">20</span><span class="code-line-code">  <span class="tok-orange">&servicioId=<span class="tok-cyan">${srvId}</span></span><span class="tok-orange">`</span></span></div>
+          <div class="code-line"><span class="code-line-num">21</span><span class="code-line-code">);</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NÚMEROS ===== -->
+  <section class="section numbers-section">
+    <div class="numbers-grid">
+      <div class="num-item reveal">
+        <div class="num-value" style="background:linear-gradient(135deg,var(--clr-cyan),var(--clr-blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">10</div>
+        <div class="num-label">Módulos de gestión</div>
+        <div class="num-desc">Herramientas integradas y 100% funcionales</div>
+      </div>
+      <div class="num-item reveal">
+        <div class="num-value" style="background:linear-gradient(135deg,var(--clr-emerald),#86efac);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">100%</div>
+        <div class="num-label">Integración API</div>
+        <div class="num-desc">Conexión directa con el backend CECAR</div>
+      </div>
+      <div class="num-item reveal">
+        <div class="num-value" style="background:linear-gradient(135deg,var(--clr-indigo),#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Real-time</div>
+        <div class="num-label">Disponibilidad</div>
+        <div class="num-desc">Slots calculados en tiempo real</div>
+      </div>
+      <div class="num-item reveal">
+        <div class="num-value" style="background:linear-gradient(135deg,var(--clr-amber),#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">360°</div>
+        <div class="num-label">Gestión completa</div>
+        <div class="num-desc">Desde catálogo hasta facturación de citas</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA FINAL ===== -->
+  <section class="section cta-section">
+    <div class="cta-glow"></div>
+    <div class="cta-card reveal">
+      <div class="cta-badge">
+        <div class="live-dot"></div>
+        Sistema operativo · Centro de Servicios
+      </div>
+
+      <h2 class="cta-title">
+        ¿Listo para gestionar<br>tu centro de servicios?
+      </h2>
+
+      <p class="cta-desc">
+        Accede con tus credenciales institucionales y toma el control total de reservas, profesionales y disponibilidad en segundos.
+      </p>
+
+      <div class="cta-actions">
+        <a href="login.html" class="btn-hero-primary">
+          🚀 Ingresar al sistema
+        </a>
+        <a href="#inicio" class="btn-hero-secondary">
+          ↑ Volver arriba
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="lp-footer">
+    <div class="footer-brand">
+      <div class="nav-brand-icon" style="width:28px;height:28px;font-size:0.85rem;">📅</div>
+      <span>Reserva<span style="color:var(--clr-cyan)">CECAR</span></span>
+    </div>
+
+    <ul class="footer-links">
+      <li><a href="#inicio">Inicio</a></li>
+      <li><a href="#caracteristicas">Características</a></li>
+      <li><a href="#como-funciona">Cómo funciona</a></li>
+      <li><a href="login.html">Acceder</a></li>
+    </ul>
+
+    <div class="footer-copy">
+      © 2026 CECAR · Centro de Servicios &nbsp;|&nbsp; Plataforma institucional
+    </div>
+  </footer>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="js/api.js"></script>
+  <script>
+    /* ----- Scroll Reveal ----- */
+    (function() {
+      var revealEls = document.querySelectorAll('.reveal');
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      revealEls.forEach(function(el) { io.observe(el); });
+    })();
+
+    /* ----- Navbar scroll ----- */
+    window.addEventListener('scroll', function() {
+      var nav = document.getElementById('mainNav');
+      if (window.scrollY > 50) {
+        nav.style.background = 'rgba(6,11,21,0.95)';
+      } else {
+        nav.style.background = 'rgba(6,11,21,0.75)';
+      }
+    });
+
+    /* ----- Ocultar botón mobile si pantalla grande ----- */
+    (function() {
+      var mobBtn = document.getElementById('navMobileCta');
+      function checkWidth() {
+        mobBtn.style.display = window.innerWidth >= 860 ? 'none' : 'flex';
+      }
+      checkWidth();
+      window.addEventListener('resize', checkWidth);
+    })();
+
+    /* ----- Cargar stats en hero desde API pública con token si existe ----- */
+    (function() {
+      var token = sessionStorage.getItem('token');
+
+      function fetchStat(endpoint, elId, visId) {
+        var url = (typeof BASE_URL !== 'undefined' ? BASE_URL : 'https://api.ehily.cecar.cloud') + endpoint;
+        var headers = {
+          'X-Empresa-Id': typeof EMPRESA_ID !== 'undefined' ? String(EMPRESA_ID) : '20',
+          'X-Api-Key': typeof API_KEY !== 'undefined' ? API_KEY : 'V3#nL7@q',
+          'Content-Type': 'application/json'
+        };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        fetch(url, { headers: headers })
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            var lista = Array.isArray(data) ? data : (data.data || []);
+            var n = Array.isArray(lista) ? lista.length : '—';
+            if (elId) {
+              var el = document.getElementById(elId);
+              if (el) el.textContent = n;
+            }
+            if (visId) {
+              var vel = document.getElementById(visId);
+              if (vel) vel.textContent = n;
+            }
+          })
+          .catch(function() {
+            if (elId) { var el = document.getElementById(elId); if (el) el.textContent = '—'; }
+          });
+      }
+
+      /* Solo cargamos si hay token (ya autenticado) para no exponer datos */
+      if (token) {
+        fetchStat('/api/Profesionales?soloActivos=true', 'hStatPro', 'visProfesionales');
+        fetchStat('/api/servicios', 'hStatSrv', null);
+        fetchStat('/api/reservas', 'hStatRes', 'visReservasHoy');
+      } else {
+        /* Sin token mostramos valores de ejemplo */
+        var examplesMap = {
+          hStatPro: '3+', hStatSrv: '8+', hStatRes: '50+',
+          visProfesionales: '3', visReservasHoy: '12'
+        };
+        Object.keys(examplesMap).forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = examplesMap[id];
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

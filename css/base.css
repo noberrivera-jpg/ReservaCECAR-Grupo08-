@@ -1,0 +1,160 @@
+/* =========================================================
+   base.css – Sistema de diseño, tokens visuales y reset
+   ReservaCECAR – Arquitectura UI de Alto Rendimiento
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Lienzos y fondos de capas */
+  --bg-primary:       #080c14;   /* Fondo exterior ultra profundo */
+  --bg-secondary:     #0f172a;   /* Paneles, cards y sidebar */
+  --bg-tertiary:      #1e293b;   /* Contenedores elevados y modales */
+  --bg-hover:         #283548;   /* Estados interactivos hover */
+  --bg-card-glass:    rgba(15, 23, 42, 0.75);
+  --bg-input:         #131c31;
+
+  /* Colores de texto */
+  --text-primary:     #f8fafc;
+  --text-secondary:   #94a3b8;
+  --text-muted:       #64748b;
+  --text-inverted:    #0a0f1d;
+
+  /* Paleta cromática de acentos luminosos */
+  --accent-blue:      #38bdf8;   /* Cyan eléctrico dinámico */
+  --accent-blue-dark: #0284c7;
+  --accent-blue-glow: rgba(56, 189, 248, 0.25);
+  
+  --accent-green:     #10b981;   /* Esmeralda vibrante */
+  --accent-green-glow:rgba(16, 185, 129, 0.25);
+
+  --accent-red:       #f43f5e;   /* Carmesí moderno */
+  --accent-red-glow:  rgba(244, 63, 94, 0.25);
+
+  --accent-yellow:    #f59e0b;   /* Ámbar cálido */
+  --accent-purple:    #818cf8;   /* Índigo / violeta */
+  --accent-cyan:      #06b6d4;
+
+  /* Estructura de bordes */
+  --border-color:     rgba(255, 255, 255, 0.08);
+  --border-muted:     rgba(255, 255, 255, 0.04);
+  --border-focus:     #38bdf8;
+  --border-glow:      0 0 0 3px rgba(56, 189, 248, 0.25);
+
+  /* Sombras de profundidad y neón */
+  --shadow-sm:        0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md:        0 6px 20px rgba(0, 0, 0, 0.45);
+  --shadow-lg:        0 12px 36px rgba(0, 0, 0, 0.55);
+  --shadow-glow-blue: 0 0 25px rgba(56, 189, 248, 0.18);
+  --shadow-glow-green:0 0 25px rgba(16, 185, 129, 0.18);
+
+  /* Tipografía */
+  --font-family:      'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:        'JetBrains Mono', monospace;
+
+  --font-size-xs:     0.75rem;    /* 12px */
+  --font-size-sm:     0.875rem;   /* 14px */
+  --font-size-base:   1rem;       /* 16px */
+  --font-size-lg:     1.125rem;   /* 18px */
+  --font-size-xl:     1.25rem;    /* 20px */
+  --font-size-2xl:    1.5rem;     /* 24px */
+  --font-size-3xl:    2rem;       /* 32px */
+
+  /* Espaciado modular */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+
+  /* Radios de redondeo */
+  --radius-sm:        6px;
+  --radius-md:        10px;
+  --radius-lg:        16px;
+  --radius-xl:        22px;
+  --radius-full:      9999px;
+
+  /* Tiempos de animación */
+  --transition-fast:  140ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal:240ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth:380ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Dimensiones estructurales */
+  --sidebar-width:    260px;
+  --navbar-height:    68px;
+}
+
+/* Reset y normalización */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* Scrollbar estilizada */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bg-hover);
+}
+
+/* Utilidades tipográficas */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+p {
+  color: var(--text-secondary);
+}
+
+a {
+  color: var(--accent-blue);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+a:hover {
+  color: var(--accent-blue-dark);
+}
+
+.text-muted { color: var(--text-muted); }
+.text-secondary { color: var(--text-secondary); }
+.text-primary { color: var(--text-primary); }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.font-mono { font-family: var(--font-mono); }
+
+/* Estados globales */
+.hidden {
+  display: none !important;
+}

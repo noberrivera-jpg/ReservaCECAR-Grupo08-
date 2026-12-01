@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Panel de administración y control general ReservaCECAR." />
+  <title>Dashboard – ReservaCECAR</title>
+
+  <!-- Estilos del sistema -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+</head>
+<body>
+
+  <!-- Estructura del App Shell -->
+  <div class="app-shell">
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== BARRA LATERAL (SIDEBAR) ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">📅</div>
+        <div class="sidebar-brand">
+          ReservaCECAR
+          <small>Centro de Servicios</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-title">Principal</div>
+        <a href="dashboard.html" class="nav-item active">
+          <span class="nav-icon">🏠</span> Dashboard
+        </a>
+
+        <div class="sidebar-section-title">Gestión de Catálogo</div>
+        <a href="pages/clientes.html" class="nav-item">
+          <span class="nav-icon">👤</span> Clientes
+        </a>
+        <a href="pages/especialidades.html" class="nav-item">
+          <span class="nav-icon">🌟</span> Especialidades
+        </a>
+        <a href="pages/profesionales.html" class="nav-item">
+          <span class="nav-icon">👨‍💼</span> Profesionales
+        </a>
+        <a href="pages/servicios.html" class="nav-item">
+          <span class="nav-icon">🛎️</span> Servicios
+        </a>
+
+        <div class="sidebar-section-title">Operación y Citas</div>
+        <a href="pages/horarios.html" class="nav-item">
+          <span class="nav-icon">🕐</span> Horarios
+        </a>
+        <a href="pages/eventualidades.html" class="nav-item">
+          <span class="nav-icon">⚠️</span> Eventualidades
+        </a>
+        <a href="pages/disponibilidad.html" class="nav-item">
+          <span class="nav-icon">📊</span> Disponibilidad
+        </a>
+        <a href="pages/reservas.html" class="nav-item">
+          <span class="nav-icon">📋</span> Reservas
+        </a>
+      </nav>
+
+      <!-- Pie del sidebar: Datos del usuario -->
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="avatarInicial">G</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="userName">Usuario</div>
+            <div class="sidebar-user-role" id="companyName">Centro de Servicios</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">
+          <span>🚪</span> Cerrar sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===== CONTENIDO PRINCIPAL ===== -->
+    <div class="main-content">
+
+      <!-- Navbar Superior -->
+      <nav class="navbar">
+        <div class="navbar-left">
+          <button class="sidebar-toggle" id="sidebarToggle" aria-label="Menú">☰</button>
+          <span class="navbar-title">Panel de Control</span>
+        </div>
+        <div class="navbar-right">
+          <div class="navbar-company">
+            <span class="pulse-dot green-dot"></span>
+            <span id="companyNameNav">Conectado a CECAR</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Cuerpo del Dashboard -->
+      <main class="page-content">
+
+        <!-- Encabezado de Bienvenida -->
+        <div class="page-header">
+          <div class="page-header-info">
+            <h1>Hola, <span id="welcomeName" style="color:var(--accent-blue);">Gestor</span> 👋</h1>
+            <p>Bienvenido al centro de monitoreo y reservas institucionales.</p>
+          </div>
+          <div style="display:flex; gap:0.75rem; align-items:center;">
+            <a href="pages/disponibilidad.html" class="btn btn-secondary btn-sm">
+              <span>🔍</span> Consultar Disponibilidad
+            </a>
+            <a href="pages/reservas.html" class="btn btn-primary btn-sm">
+              <span>➕</span> Nueva Reserva
+            </a>
+          </div>
+        </div>
+
+        <!-- Tarjetas de Métricas KPI -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">👤</div>
+            <div>
+              <div class="stat-value" id="statClientes">—</div>
+              <div class="stat-label">Clientes Registrados</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-purple">👨‍💼</div>
+            <div>
+              <div class="stat-value" id="statProfesionales">—</div>
+              <div class="stat-label">Profesionales Activos</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-green">🛎️</div>
+            <div>
+              <div class="stat-value" id="statServicios">—</div>
+              <div class="stat-label">Servicios Ofrecidos</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-yellow">📋</div>
+            <div>
+              <div class="stat-value" id="statReservas">—</div>
+              <div class="stat-label">Total de Reservas</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Widget: Próximas Reservas -->
+        <div class="card" style="margin-bottom: 2.5rem;">
+          <div class="card-header">
+            <div class="card-title">
+              <span>📅</span> Próximas Reservas Agendadas
+            </div>
+            <a href="pages/reservas.html" class="btn btn-secondary btn-sm">
+              Ver todas las reservas ➔
+            </a>
+          </div>
+
+          <div class="table-container" style="border:none; box-shadow:none;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Fecha y Hora</th>
+                  <th>Servicio</th>
+                  <th>Cliente</th>
+                  <th>Profesional</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="bodyProximasReservas">
+                <tr>
+                  <td colspan="6" class="table-empty">
+                    <div class="spinner-ring spinner-sm" style="margin:0 auto"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de Módulos Operativos -->
+        <h2 style="font-size:1.15rem; color:var(--text-secondary); margin-bottom:1.2rem; font-weight:600;">
+          Módulos de Administración
+        </h2>
+
+        <div class="dashboard-grid">
+          <a href="pages/clientes.html" class="module-card">
+            <div class="module-card-icon">👤</div>
+            <div class="module-card-title">Gestión de Clientes</div>
+            <div class="module-card-desc">Consulta, alta y actualización de clientes con historial de documento y celular.</div>
+          </a>
+
+          <a href="pages/especialidades.html" class="module-card">
+            <div class="module-card-icon">🌟</div>
+            <div class="module-card-title">Especialidades</div>
+            <div class="module-card-desc">Categorías que articulan a los profesionales con los servicios especializados.</div>
+          </a>
+
+          <a href="pages/profesionales.html" class="module-card">
+            <div class="module-card-icon">👨‍💼</div>
+            <div class="module-card-title">Equipo Profesional</div>
+            <div class="module-card-desc">Directorio de especialistas, control de comisiones y estados laborales.</div>
+          </a>
+
+          <a href="pages/servicios.html" class="module-card">
+            <div class="module-card-icon">🛎️</div>
+            <div class="module-card-title">Catálogo de Servicios</div>
+            <div class="module-card-desc">Definición de precios, tiempos estimados de duración y vinculación a especialidad.</div>
+          </a>
+
+          <a href="pages/horarios.html" class="module-card">
+            <div class="module-card-icon">🕐</div>
+            <div class="module-card-title">Jornadas Laborales</div>
+            <div class="module-card-desc">Planificación semanal y asignación masiva de turnos de atención y descansos.</div>
+          </a>
+
+          <a href="pages/eventualidades.html" class="module-card">
+            <div class="module-card-icon">⚠️</div>
+            <div class="module-card-title">Eventualidades</div>
+            <div class="module-card-desc">Registro de incapacidades, vacaciones o permisos temporales de los profesionales.</div>
+          </a>
+
+          <a href="pages/disponibilidad.html" class="module-card">
+            <div class="module-card-icon">📊</div>
+            <div class="module-card-title">Consulta de Disponibilidad</div>
+            <div class="module-card-desc">Visualizador dinámico de horarios libres por fecha, profesional y servicio.</div>
+          </a>
+
+          <a href="pages/reservas.html" class="module-card">
+            <div class="module-card-icon">📋</div>
+            <div class="module-card-title">Gestión de Reservas</div>
+            <div class="module-card-desc">Programación de citas para clientes nuevos o habituales con motivos de cancelación.</div>
+          </a>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    requireAuth('login.html');
+    renderUserInfo();
+    setupSidebar();
+
+    var usuario = getUsuario();
+    var welcomeEl = document.getElementById('welcomeName');
+    if (welcomeEl) welcomeEl.textContent = usuario.split('@')[0] || usuario;
+
+    /* Carga de conteos de estadísticas */
+    function cargarMetrica(endpoint, elementoId) {
+      apiFetch(endpoint)
+        .then(function(r) { return parseResponse(r); })
+        .then(function(data) {
+          var el = document.getElementById(elementoId);
+          if (!el) return;
+          var lista = Array.isArray(data) ? data : (data.data || []);
+          el.textContent = Array.isArray(lista) ? lista.length : (data.length || '0');
+        })
+        .catch(function() {
+          var el = document.getElementById(elementoId);
+          if (el) el.textContent = '0';
+        });
+    }
+
+    cargarMetrica('/api/clientes', 'statClientes');
+    cargarMetrica('/api/profesionales', 'statProfesionales');
+    cargarMetrica('/api/servicios', 'statServicios');
+    cargarMetrica('/api/reservas', 'statReservas');
+
+    /* Cargar próximas reservas sin el error [object Object] */
+    function cargarProximasReservas() {
+      var tbody = document.getElementById('bodyProximasReservas');
+      apiFetch('/api/reservas')
+        .then(function(r) { return parseResponse(r); })
+        .then(function(data) {
+          var lista = Array.isArray(data) ? data : (data.data || []);
+          if (!lista || lista.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No hay reservas programadas actualmente</td></tr>';
+            return;
+          }
+
+          /* Tomar las 5 más recientes */
+          var recientes = lista.slice(-5).reverse();
+          var html = '';
+
+          recientes.forEach(function(res) {
+            var id = res.id || res.Id || '—';
+            var fecha = res.fecha || res.Fecha || '';
+            var srvNombre = extraerTextoEntidad(res.servicio || res.Servicio, 'nombre');
+            var cliNombre = extraerTextoEntidad(res.cliente || res.Cliente, 'nombres');
+            var proNombre = extraerTextoEntidad(res.profesional || res.Profesional, 'nombres');
+            var estado = res.estado || res.Estado || 'CONFIRMADA';
+
+            html +=
+              '<tr>' +
+                '<td><span class="badge badge-blue font-mono">#' + id + '</span></td>' +
+                '<td>' + formatFecha(fecha, true) + '</td>' +
+                '<td><strong>' + srvNombre + '</strong></td>' +
+                '<td>' + cliNombre + '</td>' +
+                '<td>' + proNombre + '</td>' +
+                '<td>' + getEstadoReservaBadge(estado) + '</td>' +
+              '</tr>';
+          });
+
+          tbody.innerHTML = html;
+        })
+        .catch(function(err) {
+          tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No se pudieron cargar las reservas recientes: ' + err.message + '</td></tr>';
+        });
+    }
+
+    cargarProximasReservas();
+  </script>
+</body>
+</html>
